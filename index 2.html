@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>АвтоПрокат 05 — аренда автомобилей</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--s:#f4f4f5;--t:#111;--m:#666;--b:#ddd;--a:#111;--at:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--s:#1c1c1e;--t:#f2f2f2;--m:#999;--b:#333;--a:#f2f2f2;--at:#111}}
+:root[data-theme="dark"]{--bg:#121212;--s:#1c1c1e;--t:#f2f2f2;--m:#999;--b:#333;--a:#f2f2f2;--at:#111}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--b)}header .w{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;letter-spacing:.5px}nav a{color:var(--t);text-decoration:none;margin-left:16px;font-size:15px}
+h1{font-size:clamp(26px,5vw,40px);margin:40px 0 8px;line-height:1.15}h2{font-size:24px;margin:48px 0 16px}
+.sub{color:var(--m);max-width:620px;margin:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button,.btn{font:inherit;border:1px solid var(--b);background:var(--bg);color:var(--t);padding:8px 14px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on,.btn.p{background:var(--a);color:var(--at);border-color:var(--a)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.c{border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--s);display:flex;flex-direction:column;gap:8px}
+.c h3{margin:0;font-size:18px}.m{color:var(--m);font-size:14px}.pr{font-size:22px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--b)}
+.sc{overflow-x:auto}
+input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--b);border-radius:6px;background:var(--bg);color:var(--t)}
+label{display:block;font-size:14px;color:var(--m);margin:12px 0 4px}
+.f{max-width:520px}.r{border-bottom:1px solid var(--b);padding:12px 0}.r b{margin-right:8px}
+.st{letter-spacing:2px}footer{border-top:1px solid var(--b);margin-top:56px;padding:24px 0;color:var(--m);font-size:14px}
+dialog{border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+</style></head><body>
+<header><div class="w"><span class="logo">АВТОПРОКАТ 05</span>
+<nav><a href="#catalog">Каталог</a><a href="#terms">Условия</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></nav></div></header>
+<main class="w">
+<h1>Аренда автомобилей</h1>
+<p class="sub">Выберите автомобиль, посмотрите стоимость и оставьте заявку. Подтверждаем бронь по телефону.</p>
+
+<h2 id="catalog">Каталог</h2>
+<div class="bar" id="filters"></div>
+<div class="g" id="cars"></div>
+
+<h2 id="terms">Условия аренды</h2>
+<div class="sc"><table>
+<tr><th>Условие</th><th>Значение</th></tr>
+<tr><td>Возраст водителя</td><td>от 21 года</td></tr>
+<tr><td>Стаж</td><td>от 2 лет</td></tr>
+<tr><td>Документы</td><td>паспорт, водительское удостоверение</td></tr>
+<tr><td>Пробег</td><td>до 300 км в сутки</td></tr>
+<tr><td>Залог</td><td>от 5 000 ₽ (возвращается при сдаче)</td></tr>
+</table></div>
+
+<h2 id="reviews">Отзывы</h2>
+<div id="rlist"></div>
+<form class="f" id="rf" onsubmit="return false">
+<label>Имя</label><input id="rn" maxlength="40" required>
+<label>Оценка</label><select id="rr"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+<label>Отзыв</label><textarea id="rt" rows="3" maxlength="500" required></textarea>
+<input id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
+<p><button class="btn p" id="rs" type="button">Отправить отзыв</button> <span class="m" id="rmsg"></span></p>
+</form>
+
+<h2 id="contacts">Контакты</h2>
+<p>Instagram: <a href="https://www.instagram.com/avtoprokat__05" rel="noopener" style="color:var(--t)">@avtoprokat__05</a><br>Телефон: <span id="ph">+7 (000) 000-00-00</span></p>
+</main>
+<footer><div class="w">© АвтоПрокат 05. Цены ориентировочные, уточняйте при бронировании.</div></footer>
+
+<dialog id="dl"><h3 id="dt" style="margin-top:0"></h3>
+<label>Имя</label><input id="bn"><label>Телефон</label><input id="bp" type="tel">
+<label>Даты аренды</label><input id="bd" placeholder="например, 5–8 декабря">
+<p style="display:flex;gap:8px;justify-content:flex-end"><button id="bc" type="button">Отмена</button><button class="btn p" id="bs" type="button">Отправить</button></p>
+<p class="m" id="bm"></p></dialog>
+
+<script>
+// ЗАМЕНИТЕ на реальные данные из Instagram
+var CARS=[
+{n:"Lada Granta",t:"Эконом",y:2022,tr:"МКПП",s:5,p:2000},
+{n:"Hyundai Solaris",t:"Эконом",y:2021,tr:"АКПП",s:5,p:2500},
+{n:"Kia Rio",t:"Эконом",y:2022,tr:"АКПП",s:5,p:2700},
+{n:"Toyota Camry",t:"Комфорт",y:2020,tr:"АКПП",s:5,p:4500},
+{n:"Mercedes E-Class",t:"Бизнес",y:2019,tr:"АКПП",s:5,p:8000},
+{n:"Toyota Land Cruiser Prado",t:"Внедорожник",y:2019,tr:"АКПП",s:7,p:9000}];
+var cat="Все",el=function(i){return document.getElementById(i)};
+function fmt(n){return n.toLocaleString("ru-RU")+" ₽"}
+function mk(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+function drawF(){var f=el("filters");f.textContent="";["Все"].concat(CARS.map(function(c){return c.t}).filter(function(v,i,a){return a.indexOf(v)==i})).forEach(function(k){
+var b=mk("button",k,k==cat?"on":"");b.onclick=function(){cat=k;drawF();drawC()};f.appendChild(b)})}
+function drawC(){var g=el("cars");g.textContent="";CARS.filter(function(c){return cat=="Все"||c.t==cat}).forEach(function(c){
+var d=mk("div",null,"c");d.appendChild(mk("h3",c.n));d.appendChild(mk("div",c.t+" · "+c.y+" · "+c.tr+" · "+c.s+" мест","m"));
+d.appendChild(mk("div",fmt(c.p)+" / сутки","pr"));d.appendChild(mk("div","от 3 суток: "+fmt(Math.round(c.p*0.9/50)*50)+" / сутки · неделя: "+fmt(Math.round(c.p*0.8/50)*50)+" / сутки","m"));
+var b=mk("button","Забронировать","btn p");b.onclick=function(){el("dt").textContent=c.n;el("bm").textContent="";el("dl").showModal()};d.appendChild(b);g.appendChild(d)})}
+el("bc").onclick=function(){el("dl").close()};
+el("bs").onclick=function(){if(!el("bn").value||!el("bp").value){el("bm").textContent="Укажите имя и телефон";return}
+el("bm").textContent="Заявка принята. Мы свяжемся с вами.";setTimeout(function(){el("dl").close()},1500)};
+
+// Отзывы (общие, хранятся на сервере Netlify)
+var API="/api/reviews";
+function drawR(list){var b=el("rlist");b.textContent="";if(!list.length){b.appendChild(mk("p","Отзывов пока нет. Будьте первым.","m"));return}
+list.forEach(function(r){var d=mk("div",null,"r");
+d.appendChild(mk("b",String(r.name||"Гость")));d.appendChild(mk("span","★".repeat(r.rating||5)+"☆".repeat(5-(r.rating||5)),"st"));
+d.appendChild(mk("div",String(r.text||"")));d.appendChild(mk("div",new Date(r.ts||Date.now()).toLocaleDateString("ru-RU"),"m"));b.appendChild(d)})}
+async function loadR(){try{var x=await fetch(API);if(!x.ok)throw 0;drawR(await x.json())}catch(e){el("rlist").textContent="";el("rlist").appendChild(mk("p","Не удалось загрузить отзывы.","m"))}}
+el("rs").onclick=async function(){var n=el("rn").value.trim(),t=el("rt").value.trim();if(!n||!t){el("rmsg").textContent="Заполните имя и отзыв";return}
+el("rs").disabled=true;
+try{var x=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,text:t,rating:+el("rr").value,site:el("hp").value})});
+if(!x.ok)throw 0;el("rt").value="";el("rmsg").textContent="Спасибо за отзыв!";loadR()}catch(e){el("rmsg").textContent="Не удалось отправить отзыв"}
+el("rs").disabled=false};
+drawF();drawC();loadR();
+</script></body></html>
