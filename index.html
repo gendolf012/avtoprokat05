@@ -21,7 +21,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .sc{overflow-x:auto}
 input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--b);border-radius:6px;background:var(--bg);color:var(--t)}
 label{display:block;font-size:14px;color:var(--m);margin:12px 0 4px}
-.f{max-width:520px}.r{border-bottom:1px solid var(--b);padding:12px 0}.r b{margin-right:8px}
+.f{max-width:520px}#rlist{display:grid;gap:12px;margin-bottom:24px}.r{border:1px solid var(--b);border-radius:8px;background:var(--s);padding:14px 16px}.r .h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.r .tx{white-space:pre-wrap;overflow-wrap:anywhere}.bad{border-color:#d33!important}.err{color:#d33}
 .st{letter-spacing:2px}footer{border-top:1px solid var(--b);margin-top:56px;padding:24px 0;color:var(--m);font-size:14px}
 dialog{border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);max-width:420px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -49,7 +49,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <h2 id="reviews">Отзывы</h2>
 <div id="rlist"></div>
 <form class="f" id="rf" onsubmit="return false">
-<label>Имя</label><input id="rn" maxlength="40" required>
+<label>Имя *</label><input id="rn" maxlength="40" placeholder="Ваше имя (обязательно)" required>
 <label>Оценка</label><select id="rr"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
 <label>Отзыв</label><textarea id="rt" rows="3" maxlength="500" required></textarea>
 <input id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">
@@ -92,11 +92,13 @@ el("bm").textContent="Заявка принята. Мы свяжемся с ва
 // Отзывы (общие, хранятся на сервере Netlify)
 var API="/api/reviews";
 function drawR(list){var b=el("rlist");b.textContent="";if(!list.length){b.appendChild(mk("p","Отзывов пока нет. Будьте первым.","m"));return}
-list.forEach(function(r){var d=mk("div",null,"r");
-d.appendChild(mk("b",String(r.name||"Гость")));d.appendChild(mk("span","★".repeat(r.rating||5)+"☆".repeat(5-(r.rating||5)),"st"));
-d.appendChild(mk("div",String(r.text||"")));d.appendChild(mk("div",new Date(r.ts||Date.now()).toLocaleDateString("ru-RU"),"m"));b.appendChild(d)})}
+list.forEach(function(r){var d=mk("div",null,"r"),h=mk("div",null,"h");
+h.appendChild(mk("b",String(r.name||"Гость")));h.appendChild(mk("span","★".repeat(r.rating||5)+"☆".repeat(5-(r.rating||5)),"st"));d.appendChild(h);
+d.appendChild(mk("div",String(r.text||""),"tx"));d.appendChild(mk("div",new Date(r.ts||Date.now()).toLocaleDateString("ru-RU"),"m"));b.appendChild(d)})}
 async function loadR(){try{var x=await fetch(API);if(!x.ok)throw 0;drawR(await x.json())}catch(e){el("rlist").textContent="";el("rlist").appendChild(mk("p","Не удалось загрузить отзывы.","m"))}}
-el("rs").onclick=async function(){var n=el("rn").value.trim(),t=el("rt").value.trim();if(!n||!t){el("rmsg").textContent="Заполните имя и отзыв";return}
+el("rs").onclick=async function(){var n=el("rn").value.trim(),t=el("rt").value.trim();el("rn").classList.remove("bad");el("rt").classList.remove("bad");el("rmsg").className="m";
+if(!n){el("rn").classList.add("bad");el("rn").focus();el("rmsg").textContent="Введите имя, без него отзыв не отправится";el("rmsg").className="err";return}
+if(!t){el("rt").classList.add("bad");el("rt").focus();el("rmsg").textContent="Напишите текст отзыва";el("rmsg").className="err";return}
 el("rs").disabled=true;
 try{var x=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,text:t,rating:+el("rr").value,site:el("hp").value})});
 if(!x.ok)throw 0;el("rt").value="";el("rmsg").textContent="Спасибо за отзыв!";loadR()}catch(e){el("rmsg").textContent="Не удалось отправить отзыв"}
